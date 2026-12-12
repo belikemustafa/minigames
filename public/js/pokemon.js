@@ -128,7 +128,7 @@ function initWho() {
         selectedHardEntry = entry;
         hardInput.value = entry.name;
         hardDropdown.classList.add('hidden');
-        hardSubmit.focus();
+        hardSubmit.focus({ preventScroll: true });
       });
       hardDropdown.appendChild(item);
     });

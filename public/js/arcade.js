@@ -20,9 +20,15 @@ function initStack() {
   let stack = [], moving = null, debris = [], heightScore = 0, combo = 0, camY = 0, gameOver = false, lastT = 0;
   const BH = 24;
 
-  function resize() {
+  let lastW = 0;
+  function resize(force = false) {
+    const active = document.activeElement;
+    const inputFocused = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable);
+    const nextW = canvas.parentElement.clientWidth || 360;
+    if (!force && (inputFocused || nextW === lastW)) return;
+    lastW = nextW;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = canvas.parentElement.clientWidth || 360;
+    w = nextW;
     h = 400;
     canvas.width = Math.floor(w * dpr);
     canvas.height = Math.floor(h * dpr);
@@ -36,7 +42,7 @@ function initStack() {
   }
 
   function reset() {
-    resize();
+    resize(true);
     heightScore = 0; combo = 0; camY = 0; gameOver = false; debris = [];
     const bw = Math.min(180, w * 0.5);
     stack = [{ x: (w - bw) / 2, w: bw, y: h - 46, color: blockColor(0) }];
@@ -163,7 +169,7 @@ function initStack() {
   btn.addEventListener('click', drop);
   canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); drop(); });
   window.addEventListener('keydown', (e) => { if (activeGame === 'stack' && e.code === 'Space') { e.preventDefault(); drop(); } });
-  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('resize', () => resize(false), { passive: true });
   reset();
   requestAnimationFrame(loop);
 }
@@ -180,9 +186,15 @@ function initDrift() {
   let w = 360, h = 400, running = false, shipX = 180, targetX = 180;
   let rocks = [], stars = [], score = 0, mult = 1, spawnAcc = 0, lastT = 0;
 
-  function resize() {
+  let lastW = 0;
+  function resize(force = false) {
+    const active = document.activeElement;
+    const inputFocused = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable);
+    const nextW = canvas.parentElement.clientWidth || 360;
+    if (!force && (inputFocused || nextW === lastW)) return;
+    lastW = nextW;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = canvas.parentElement.clientWidth || 360;
+    w = nextW;
     h = 400;
     canvas.width = Math.floor(w * dpr);
     canvas.height = Math.floor(h * dpr);
@@ -194,7 +206,7 @@ function initDrift() {
   }
 
   function start() {
-    resize();
+    resize(true);
     running = true; rocks = []; score = 0; mult = 1; spawnAcc = 0;
     shipX = w / 2; targetX = w / 2;
     bestEl.textContent = state.bests.arcDrift || 0;
@@ -295,8 +307,8 @@ function initDrift() {
   canvas.addEventListener('pointerdown', (e) => { if (!running) start(); steer(e); });
   canvas.addEventListener('pointermove', steer);
   btn.addEventListener('click', () => { playSfx('click'); start(); });
-  window.addEventListener('resize', resize, { passive: true });
-  resize();
+  window.addEventListener('resize', () => resize(false), { passive: true });
+  resize(true);
   bestEl.textContent = state.bests.arcDrift || 0;
   requestAnimationFrame(loop);
 }
@@ -314,9 +326,15 @@ function initDash() {
   let obstacles = [], orbs = [], score = 0, orbCount = 0, spawnAcc = 0, lastT = 0;
   const PAD = 38, SIZE = 24;
 
-  function resize() {
+  let lastW = 0;
+  function resize(force = false) {
+    const active = document.activeElement;
+    const inputFocused = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable);
+    const nextW = canvas.parentElement.clientWidth || 360;
+    if (!force && (inputFocused || nextW === lastW)) return;
+    lastW = nextW;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = canvas.parentElement.clientWidth || 360;
+    w = nextW;
     h = 360;
     canvas.width = Math.floor(w * dpr);
     canvas.height = Math.floor(h * dpr);
@@ -325,7 +343,7 @@ function initDash() {
   }
 
   function reset() {
-    resize();
+    resize(true);
     running = true; grav = 1; py = h - PAD - SIZE; vy = 0;
     obstacles = []; orbs = []; score = 0; orbCount = 0; spawnAcc = 0;
     bestEl.textContent = state.bests.arcDash || 0;
@@ -434,8 +452,8 @@ function initDash() {
   btn.addEventListener('click', flip);
   canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); flip(); });
   window.addEventListener('keydown', (e) => { if (activeGame === 'dash' && e.code === 'Space') { e.preventDefault(); flip(); } });
-  window.addEventListener('resize', resize, { passive: true });
-  resize();
+  window.addEventListener('resize', () => resize(false), { passive: true });
+  resize(true);
   bestEl.textContent = state.bests.arcDash || 0;
   requestAnimationFrame(loop);
 }

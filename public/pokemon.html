@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
   <meta name="theme-color" content="#0a0c10" />
   <title>Pokémon Arena — Fandom Arcade</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -74,7 +74,7 @@
       <!-- Hard Mode: Type & Select from Text-Only Dropdown (ZERO IMAGES!) -->
       <div id="poke-hard-wrap" class="search-box-wrap hidden">
         <div class="search-row">
-          <input id="poke-hard-input" class="text-input" type="text" placeholder="Type Pokémon name and select from list..." autocomplete="off" />
+          <input id="poke-hard-input" class="text-input" type="text" placeholder="Type Pokémon name and select from list..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" />
           <button id="poke-hard-submit" class="btn btn-primary" type="button">Guess</button>
         </div>
         <div id="poke-hard-dropdown" class="dropdown-list hidden" role="listbox" aria-label="Pokémon suggestions"></div>

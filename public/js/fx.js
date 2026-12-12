@@ -12,6 +12,7 @@ let canvas = null;
 let ctx = null;
 let width = 0;
 let height = 0;
+let lastResizeWidth = 0;
 let dpr = 1;
 let rafId = null;
 let lastFrameTime = 0;
@@ -429,11 +430,18 @@ export function initFx() {
   ctx = canvas.getContext('2d', { alpha: true });
 
   resizeCanvas();
+  lastResizeWidth = window.innerWidth;
   seedAmbient();
 
   window.addEventListener('resize', () => {
+    const active = document.activeElement;
+    const inputFocused = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable);
+    const widthChanged = Math.abs(window.innerWidth - lastResizeWidth) > 2;
+    if (inputFocused && !widthChanged) return;
+    if (!widthChanged && Math.abs(window.innerHeight - height) < 120) return;
+    lastResizeWidth = window.innerWidth;
     resizeCanvas();
-    seedAmbient();
+    if (widthChanged) seedAmbient();
   }, { passive: true });
 
   document.addEventListener('visibilitychange', () => {

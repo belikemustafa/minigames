@@ -282,6 +282,89 @@ export function syncHud(animate = false) {
   if (btn) btn.textContent = state.soundEnabled ? '🔊' : '🔇';
 }
 
+export function isTextInputFocused() {
+  const el = document.activeElement;
+  if (!el) return false;
+  if (el.isContentEditable) return true;
+  if (el.tagName === 'TEXTAREA') return true;
+  if (el.tagName === 'INPUT') {
+    const type = (el.type || 'text').toLowerCase();
+    return !['checkbox', 'radio', 'range', 'button', 'submit', 'reset', 'color', 'file', 'hidden'].includes(type);
+  }
+  return false;
+}
+
+let _kbStabilityBound = false;
+function initMobileKeyboardStability() {
+  if (_kbStabilityBound) return;
+  _kbStabilityBound = true;
+
+  const root = document.documentElement;
+  let lastWidth = window.innerWidth;
+  let savedScrollY = null;
+  let restoreTimer = null;
+
+  function syncStableMetrics(force = false) {
+    const w = window.innerWidth;
+    const widthChanged = Math.abs(w - lastWidth) > 2;
+    if (force || widthChanged) {
+      lastWidth = w;
+      if (!isTextInputFocused()) {
+        root.style.setProperty('--stable-vh', `${(window.innerHeight * 0.01).toFixed(4)}px`);
+      }
+      const hud = document.querySelector('.hud');
+      if (hud && hud.offsetHeight > 0) {
+        root.style.setProperty('--hud-h', `${hud.offsetHeight}px`);
+      }
+    }
+  }
+
+  syncStableMetrics(true);
+
+  window.addEventListener('resize', () => {
+    // Only recompute stable viewport height on width change, never on virtual keyboard height shrink
+    if (Math.abs(window.innerWidth - lastWidth) > 2) {
+      syncStableMetrics(false);
+    }
+  }, { passive: true });
+
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => syncStableMetrics(true), 220);
+  }, { passive: true });
+
+  document.addEventListener('focusin', (e) => {
+    const t = e.target;
+    if (!t) return;
+    const isTextField = t.tagName === 'TEXTAREA' || t.isContentEditable || (
+      t.tagName === 'INPUT' &&
+      !['checkbox', 'radio', 'range', 'button', 'submit', 'reset', 'color', 'file', 'hidden'].includes((t.type || 'text').toLowerCase())
+    );
+    if (!isTextField) return;
+    clearTimeout(restoreTimer);
+    if (savedScrollY === null) savedScrollY = window.scrollY;
+    root.classList.add('kb-open');
+  }, { passive: true });
+
+  document.addEventListener('focusout', () => {
+    clearTimeout(restoreTimer);
+    restoreTimer = setTimeout(() => {
+      if (isTextInputFocused()) return;
+      root.classList.remove('kb-open');
+      // Prevent iOS Safari from leaving the page shifted vertically or horizontally after keyboard dismissal
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (savedScrollY !== null) {
+        const targetY = Math.min(savedScrollY, maxScroll);
+        if (Math.abs(window.scrollY - targetY) > 12 || window.scrollX !== 0) {
+          window.scrollTo({ top: Math.max(0, targetY), left: 0, behavior: 'auto' });
+        }
+        savedScrollY = null;
+      } else if (window.scrollX !== 0) {
+        window.scrollTo({ top: window.scrollY, left: 0, behavior: 'auto' });
+      }
+    }, 120);
+  }, { passive: true });
+}
+
 export function initChrome(activePage) {
   const navItems = [
     { id: 'hub', href: 'index.html', label: '⌂ Hub' },
@@ -307,7 +390,10 @@ export function initChrome(activePage) {
       .map((item) => `<a class="cat-link${item.id === activePage ? ' active' : ''}" href="${item.href}">${item.label}</a>`)
       .join('');
     const activeEl = strip.querySelector('.cat-link.active');
-    if (activeEl) activeEl.scrollIntoView({ inline: 'center', block: 'nearest' });
+    if (activeEl) {
+      const targetLeft = activeEl.offsetLeft - (strip.clientWidth - activeEl.offsetWidth) / 2;
+      strip.scrollLeft = Math.max(0, targetLeft);
+    }
   }
 
   const hudStats = document.querySelector('.hud-stats');
@@ -340,6 +426,7 @@ export function initChrome(activePage) {
     });
   }
 
+  initMobileKeyboardStability();
   initFx();
   syncHud(false);
 }

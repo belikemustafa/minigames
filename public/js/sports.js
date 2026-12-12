@@ -256,6 +256,7 @@ function initCareerPath() {
   }
 
   hardInput.addEventListener('input', () => { selectedHard = null; renderDropdown(hardInput.value); });
+  document.addEventListener('click', (e) => { if (!hardWrap.contains(e.target)) hardDrop.classList.add('hidden'); });
   hardInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); hardSubmit.click(); } });
   hardSubmit.addEventListener('click', () => {
     if (locked) return;
@@ -297,9 +298,14 @@ function initTimingGame() {
   let cursor = 0.5, dir = 1, speed = 1.45, targetCenter = 0.5, sweetWidth = 0.11;
   let ballAnim = null, lastResult = '', finished = false, lastTime = 0, raf = null;
 
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let lastW = 0;
+  function resize(force = false) {
+    const active = document.activeElement;
+    const inputFocused = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable);
     const w = canvas.parentElement.clientWidth || 360;
+    if (!force && (inputFocused || w === lastW)) return;
+    lastW = w;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const h = 260;
     canvas.width = Math.floor(w * dpr);
     canvas.height = Math.floor(h * dpr);
@@ -484,9 +490,9 @@ function initTimingGame() {
   btnFootball.addEventListener('click', () => { playSfx('click'); mode = 'football'; resetMatch(); });
   actionBtn.addEventListener('click', triggerShot);
   canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); triggerShot(); });
-  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('resize', () => resize(false), { passive: true });
 
-  resize();
+  resize(true);
   resetMatch();
   raf = requestAnimationFrame(loop);
 }
