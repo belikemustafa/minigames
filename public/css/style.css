@@ -43,8 +43,7 @@ html, body {
   color: var(--text);
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   touch-action: manipulation;
-  overscroll-behavior-y: none;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -2047,4 +2046,15 @@ textarea,
     height: 34px;
     font-size: 0.88rem;
   }
+}
+
+/* Mobile scroll fix: keep root viewport as sole vertical scroll container */
+html {
+  overflow-x: clip;
+  overscroll-behavior-y: none;
+}
+body {
+  overflow-x: clip;
+  overflow-y: visible;
+  overscroll-behavior-y: auto;
 }
