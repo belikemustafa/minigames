@@ -146,14 +146,21 @@ function initIngredients() {
   const nextBtn = document.getElementById('ing-next-btn');
 
   function renderIngredients() {
-    gridEl.innerHTML = '';
+    gridEl.textContent = '';
     target.ingredients.slice(0, shownCount).forEach((ing) => {
       const tile = document.createElement('div');
       tile.className = 'ing-tile';
       const slug = encodeURIComponent(ing.replace(/\s+/g, '_'));
-      tile.innerHTML = `
-        <img src="https://www.themealdb.com/images/ingredients/${slug}-medium.png" alt="${escapeHtml(ing)}" onerror="this.style.display='none'" />
-        <span>${escapeHtml(ing)}</span>`;
+      const img = document.createElement('img');
+      img.src = `https://www.themealdb.com/images/ingredients/${slug}-medium.png`;
+      img.alt = String(ing);
+      img.addEventListener('error', () => {
+        img.style.display = 'none';
+      });
+      const label = document.createElement('span');
+      label.textContent = String(ing);
+      tile.appendChild(img);
+      tile.appendChild(label);
       gridEl.appendChild(tile);
     });
   }

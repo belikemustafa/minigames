@@ -88,7 +88,7 @@ export async function onRequestGet(context) {
 
     const options = shuffle([{ id: best.show.id, title: best.show.title, year: best.show.year }, ...decoys]);
     return jsonResponse({ target: best.show, cast: best.cast, options });
-  } catch (err) {
-    return jsonResponse({ error: `Unable to load TV cast: ${err.message}` }, 502);
+  } catch (_err) {
+    return jsonResponse({ error: 'Unable to load TV cast round right now.' }, 502);
   }
 }

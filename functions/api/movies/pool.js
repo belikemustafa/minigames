@@ -86,7 +86,7 @@ export async function onRequestGet(context) {
     const map = new Map();
     [...list1, ...list2].forEach((m) => map.set(m.id, m));
     return jsonResponse({ movies: Array.from(map.values()) });
-  } catch (err) {
-    return jsonResponse({ error: `Unable to load movies: ${err.message}` }, 502);
+  } catch (_err) {
+    return jsonResponse({ error: 'Unable to load movies right now.' }, 502);
   }
 }

@@ -1,0 +1,9 @@
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://image.tmdb.org https://raw.githubusercontent.com https://s4.anilist.co https://cdn.myanimelist.net https://www.themealdb.com https://flagcdn.com https://*.mzstatic.com https://images.chesscomfiles.com; media-src 'self' https://raw.githubusercontent.com https://*.mzstatic.com https://audio-ssl.itunes.apple.com; connect-src 'self' https://graphql.anilist.co https://pokeapi.co https://www.themealdb.com https://api.jikan.moe https://opentdb.com https://api.github.com https://api.chess.com https://api.open-meteo.com https://itunes.apple.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Cross-Origin-Resource-Policy: same-origin

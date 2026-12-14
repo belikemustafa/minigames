@@ -9,7 +9,8 @@ function jsonResponse(data, status = 200) {
 export async function onRequestGet(context) {
   try {
     const reqUrl = new URL(context.request.url);
-    const term = (reqUrl.searchParams.get('term') || '').trim();
+    const rawTerm = (reqUrl.searchParams.get('term') || '').trim();
+    const term = rawTerm.slice(0, 100);
     if (!term) return jsonResponse({ error: 'Missing search term' }, 400);
 
     const itunesUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&limit=5`;
@@ -30,7 +31,7 @@ export async function onRequestGet(context) {
         artwork: track.artworkUrl100 ? track.artworkUrl100.replace('100x100bb', '600x600bb') : null,
       },
     });
-  } catch (err) {
-    return jsonResponse({ error: `Music lookup failed: ${err.message}` }, 502);
+  } catch (_err) {
+    return jsonResponse({ error: 'Music lookup temporarily unavailable.' }, 502);
   }
 }

@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="theme-color" content="#0a0c10" />
   <title>Cartoons Arena — Fandom Arcade</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" referrerpolicy="no-referrer" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body data-theme="cartoons">
+  <a href="#main-content" class="skip-link">Skip to content</a>
   <div id="ambient-bg" aria-hidden="true"></div>
 
   <header class="hud">
@@ -27,7 +29,7 @@
 
   <nav id="cat-strip" class="cat-strip" aria-label="Game Categories"></nav>
 
-  <main class="container">
+  <main id="main-content" class="container">
     <div class="mode-tabs">
       <button class="mode-tab active" data-mode="unblur" type="button">🎨 Frame Unblur</button>
       <button class="mode-tab" data-mode="duel" type="button">⚡ Score / Era Duel</button>

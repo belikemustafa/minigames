@@ -87,7 +87,15 @@ function initWho() {
   }
 
   function renderTypes(types) {
-    hintBox.innerHTML = types.map((t) => `<span class="type-pill type-${t}">${t}</span>`).join('');
+    hintBox.textContent = '';
+    (types || []).forEach((t) => {
+      const raw = String(t || '').toLowerCase();
+      const safeClass = raw.replace(/[^a-z0-9-]/g, '');
+      const pill = document.createElement('span');
+      pill.className = `type-pill type-${safeClass}`;
+      pill.textContent = raw;
+      hintBox.appendChild(pill);
+    });
     hintBox.classList.remove('hidden');
   }
 

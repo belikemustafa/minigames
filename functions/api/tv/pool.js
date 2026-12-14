@@ -84,7 +84,7 @@ export async function onRequestGet(context) {
     }
 
     return jsonResponse({ shows });
-  } catch (err) {
-    return jsonResponse({ error: `Unable to load TV series: ${err.message}` }, 502);
+  } catch (_err) {
+    return jsonResponse({ error: 'Unable to load TV series right now.' }, 502);
   }
 }
