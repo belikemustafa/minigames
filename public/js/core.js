@@ -62,6 +62,41 @@ export function escapeHtml(str) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 }
 
+const HTML_ENTITY_MAP = {
+  quot: '"',
+  apos: "'",
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  nbsp: ' ',
+  rsquo: '’',
+  lsquo: '‘',
+  ldquo: '“',
+  rdquo: '”',
+  ndash: '–',
+  mdash: '—',
+  eacute: 'é',
+  uuml: 'ü',
+  pi: 'π',
+  deg: '°',
+  hellip: '…',
+};
+
+export function decodeHtmlEntities(str) {
+  return String(str ?? '').replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, code) => {
+    if (code.startsWith('#x') || code.startsWith('#X')) {
+      const cp = parseInt(code.slice(2), 16);
+      return Number.isFinite(cp) && cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : match;
+    }
+    if (code.startsWith('#')) {
+      const cp = parseInt(code.slice(1), 10);
+      return Number.isFinite(cp) && cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : match;
+    }
+    const named = HTML_ENTITY_MAP[code.toLowerCase()];
+    return named !== undefined ? named : match;
+  });
+}
+
 export function shuffle(arr, rng = Math.random) {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -279,7 +314,10 @@ export function syncHud(animate = false) {
     }
   }
 
-  if (btn) btn.textContent = state.soundEnabled ? '🔊' : '🔇';
+  if (btn) {
+    btn.textContent = state.soundEnabled ? '🔊' : '🔇';
+    btn.setAttribute('aria-pressed', String(state.soundEnabled));
+  }
 }
 
 export function isTextInputFocused() {
@@ -387,7 +425,10 @@ export function initChrome(activePage) {
   const strip = document.getElementById('cat-strip');
   if (strip) {
     strip.innerHTML = navItems
-      .map((item) => `<a class="cat-link${item.id === activePage ? ' active' : ''}" href="${item.href}">${item.label}</a>`)
+      .map((item) => {
+        const isCurrent = item.id === activePage;
+        return `<a class="cat-link${isCurrent ? ' active' : ''}" href="${item.href}"${isCurrent ? ' aria-current="page"' : ''}>${item.label}</a>`;
+      })
       .join('');
     const activeEl = strip.querySelector('.cat-link.active');
     if (activeEl) {
@@ -407,10 +448,12 @@ export function initChrome(activePage) {
     fxBtn.className = 'icon-btn';
     fxBtn.title = 'Toggle 60 FPS Visual Effects';
     fxBtn.setAttribute('aria-label', 'Toggle Visual Effects');
+    fxBtn.setAttribute('aria-pressed', String(isFxEnabled()));
     fxBtn.textContent = isFxEnabled() ? '✨' : '○';
     fxBtn.addEventListener('click', () => {
       const next = setFxEnabled(!isFxEnabled());
       fxBtn.textContent = next ? '✨' : '○';
+      fxBtn.setAttribute('aria-pressed', String(next));
       playSfx('click');
       showToast(next ? '60 FPS FX On' : 'Reduced Motion Mode');
     });
@@ -437,7 +480,11 @@ export function setupModeTabs(onSwitch) {
   const initialized = new Set();
 
   function activate(mode) {
-    tabs.forEach((t) => t.classList.toggle('active', t.dataset.mode === mode));
+    tabs.forEach((t) => {
+      const active = t.dataset.mode === mode;
+      t.classList.toggle('active', active);
+      t.setAttribute('aria-selected', String(active));
+    });
     panels.forEach((p) => p.classList.toggle('active', p.dataset.panel === mode));
     if (!initialized.has(mode)) {
       initialized.add(mode);

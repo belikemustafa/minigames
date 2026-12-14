@@ -112,7 +112,7 @@ function initTvUnblur() {
     hintBox.classList.remove('hidden');
     if (hints === 1) {
       imgEl.className = 'movie-img blur-2 ready';
-      hintBox.innerHTML = `<strong>Clue 1:</strong> Premiered <strong>${target.year}</strong> • TMDB ★ ${target.rating}`;
+      hintBox.innerHTML = `<strong>Clue 1:</strong> Premiered <strong>${escapeHtml(target.year)}</strong> • TMDB ★ ${escapeHtml(target.rating)}`;
       hintBtn.textContent = '💡 Plot Clue & Unblur (-75 pts)';
     } else {
       imgEl.className = 'movie-img blur-1 ready';

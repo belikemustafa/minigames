@@ -39,7 +39,8 @@ function decodeHtml(str) {
 export async function onRequestGet(context) {
   try {
     const reqUrl = new URL(context.request.url);
-    const catKey = reqUrl.searchParams.get('cat') || 'all';
+    const rawCat = reqUrl.searchParams.get('cat') || 'all';
+    const catKey = Object.prototype.hasOwnProperty.call(CATEGORY_MAP, rawCat) ? rawCat : 'all';
     const amount = Math.min(25, Math.max(5, Number(reqUrl.searchParams.get('amount')) || 15));
     const catId = CATEGORY_MAP[catKey] ?? 0;
 
@@ -64,7 +65,7 @@ export async function onRequestGet(context) {
     });
 
     return jsonResponse({ questions });
-  } catch (err) {
-    return jsonResponse({ error: `Live trivia unavailable: ${err.message}` }, 502);
+  } catch (_err) {
+    return jsonResponse({ error: 'Live trivia temporarily unavailable.' }, 502);
   }
 }

@@ -21,7 +21,31 @@
   --radius: 16px;
   --stable-vh: 1svh;
   --hud-h: calc(57px + env(safe-area-inset-top));
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
+
+html {
+  scroll-padding-top: calc(var(--hud-h, 57px) + 56px);
+  scroll-padding-bottom: 3rem;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.75rem;
+  z-index: 80;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: var(--surface-elevated);
+  color: var(--text);
+  border: 1px solid var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-180%);
+  transition: transform 180ms var(--ease-out);
+}
+.skip-link:focus-visible { transform: translateY(0); }
 
 body[data-theme="movies"]   { --accent: #d4af37; --accent-rgb: 212, 175, 55; --accent-ink: #161103; }
 body[data-theme="anime"]    { --accent: #38bdf8; --accent-rgb: 56, 189, 248; --accent-ink: #06131c; }
@@ -120,8 +144,12 @@ body {
   cursor: pointer;
   display: grid;
   place-items: center;
+  transition: transform 140ms var(--ease-out), background 160ms ease, border-color 160ms ease;
 }
-.icon-btn:hover { background: var(--surface-elevated); border-color: var(--border-strong); }
+.icon-btn:active { transform: scale(0.95); }
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover { background: var(--surface-elevated); border-color: var(--border-strong); }
+}
 
 /* Horizontal Category Strip (Zero-Clash Multi-Site Navigation) */
 .cat-strip {
@@ -151,9 +179,12 @@ body {
   color: var(--muted);
   background: var(--surface);
   border: 1px solid var(--border);
-  transition: color 0.16s, background 0.16s, border-color 0.16s;
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease, transform 140ms var(--ease-out);
 }
-.cat-link:hover { color: var(--text); background: var(--surface-elevated); }
+.cat-link:active { transform: scale(0.96); }
+@media (hover: hover) and (pointer: fine) {
+  .cat-link:hover { color: var(--text); background: var(--surface-elevated); }
+}
 .cat-link.active {
   color: var(--accent);
   background: rgba(var(--accent-rgb), 0.14);
@@ -230,10 +261,12 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+  transition: transform 180ms var(--ease-out), border-color 180ms ease, background 180ms ease;
 }
-.hub-card:hover { transform: translateY(-2px); background: var(--surface-elevated); }
-.hub-card:active { transform: scale(0.985); }
+@media (hover: hover) and (pointer: fine) {
+  .hub-card:hover { transform: translateY(-2px); background: var(--surface-elevated); }
+}
+.hub-card:active { transform: scale(0.975); }
 
 .hub-card-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.73rem; }
 .hub-badge {
@@ -958,13 +991,17 @@ body {
   font-weight: 600;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.22s, transform 0.22s;
+  transition: opacity 170ms var(--ease-out), transform 170ms var(--ease-out);
   z-index: 50;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
-.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  transition: opacity 230ms var(--ease-out), transform 250ms var(--ease-out);
+}
 
-button:focus-visible, select:focus-visible, input:focus-visible {
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -1279,10 +1316,10 @@ main.container {
   position: absolute;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(var(--accent-rgb), 0.32) 0%, rgba(var(--accent-rgb), 0) 70%);
-  transform: scale(0);
+  transform: scale(0.18);
   pointer-events: none;
   will-change: transform, opacity;
-  animation: rippleOut 500ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: rippleOut 460ms var(--ease-out) forwards;
 }
 @keyframes rippleOut {
   to { transform: scale(1.65); opacity: 0; }
@@ -1441,8 +1478,11 @@ body.reduced-fx *, body.reduced-fx *::before, body.reduced-fx *::after {
   transition-duration: 0.01ms !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  #ambient-bg, .fx-enter, .fx-shake, .duel-shift, .lens-sweep::after, .poke-flash::after {
+  #ambient-bg, .bg-orb, .fx-enter, .fx-shake, .duel-shift, .lens-sweep::after, .poke-flash::after, .mode-panel {
     animation: none !important;
+  }
+  .hub-card:hover, .hub-card:active, .option-btn:active, .btn:active, .icon-btn:active {
+    transform: none !important;
   }
 }
 

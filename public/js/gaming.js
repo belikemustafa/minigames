@@ -1,6 +1,6 @@
 import {
   initChrome, setupModeTabs, playSfx, recordWin, recordBestValue,
-  resetStreak, shuffle, escapeHtml, animateNumber, triggerFlash, loadJson,
+  resetStreak, shuffle, escapeHtml, decodeHtmlEntities, animateNumber, triggerFlash, loadJson,
 } from './core.js';
 const { VIDEO_GAMES, GAME_IDS, STUDIO_MATCHES } = await loadJson('./data/gaming/gaming.json');
 
@@ -252,9 +252,7 @@ function initLiveGameTrivia() {
   const nextBtn = document.getElementById('gm-lt-next');
 
   function decode(s) {
-    const el = document.createElement('textarea');
-    el.innerHTML = s || '';
-    return el.value;
+    return decodeHtmlEntities(s);
   }
 
   async function refill() {

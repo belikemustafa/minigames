@@ -1,6 +1,6 @@
 import {
   initChrome, setupModeTabs, playSfx, recordWin, recordBestValue,
-  resetStreak, shuffle, createSeededRng, showToast, burstMilestone, triggerFlash, loadJson,
+  resetStreak, shuffle, createSeededRng, showToast, burstMilestone, triggerFlash, loadJson, decodeHtmlEntities,
 } from './core.js';
 
 initChrome('blitz');
@@ -120,7 +120,7 @@ function initBlitz() {
       const r2 = await fetch('https://opentdb.com/api.php?amount=20&type=multiple');
       if (r2.ok) {
         const j2 = await r2.json();
-        const dec = (s) => { const el = document.createElement('textarea'); el.innerHTML = s || ''; return el.value; };
+        const dec = decodeHtmlEntities;
         liveQuestions = (j2.results || []).map((q) => {
           const ans = dec(q.correct_answer);
           return { group: 'live', cat: `🌐 ${dec(q.category)}`, q: dec(q.question), answer: ans, options: [ans, ...(q.incorrect_answers || []).map(dec)] };
@@ -350,7 +350,8 @@ function initChallenge() {
 
   const params = new URLSearchParams(window.location.search);
   const initLen = [5, 10, 15].includes(Number(params.get('len'))) ? Number(params.get('len')) : 5;
-  loadSeed((params.get('seed') || randomSeed()).toUpperCase(), initLen);
+  const rawSeed = (params.get('seed') || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 16);
+  loadSeed(rawSeed || randomSeed(), initLen);
 }
 
 setupModeTabs((mode) => {

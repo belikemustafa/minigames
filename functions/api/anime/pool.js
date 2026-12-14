@@ -41,9 +41,14 @@ function jsonResponse(data, status = 200) {
 export async function onRequestGet(context) {
   try {
     const reqUrl = new URL(context.request.url);
-    const filter = reqUrl.searchParams.get('filter') || 'all';
+    const ALLOWED_FILTERS = new Set(['all', 'action', 'romance', 'fantasy', 'classic']);
+    const rawFilter = reqUrl.searchParams.get('filter') || 'all';
+    const filter = ALLOWED_FILTERS.has(rawFilter) ? rawFilter : 'all';
     const maxPage = filter === 'all' ? 16 : 8;
-    const page = Number(reqUrl.searchParams.get('page')) || Math.floor(Math.random() * maxPage) + 1;
+    const rawPage = parseInt(reqUrl.searchParams.get('page') || '', 10);
+    const page = Number.isFinite(rawPage)
+      ? Math.min(maxPage, Math.max(1, rawPage))
+      : Math.floor(Math.random() * maxPage) + 1;
 
     const variables = { page, perPage: 25 };
     if (filter === 'action') variables.genre = 'Action';
@@ -76,7 +81,7 @@ export async function onRequestGet(context) {
       }));
 
     return jsonResponse({ anime });
-  } catch (err) {
-    return jsonResponse({ error: `Unable to load anime: ${err.message}` }, 502);
+  } catch (_err) {
+    return jsonResponse({ error: 'Unable to load anime right now.' }, 502);
   }
 }

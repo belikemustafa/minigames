@@ -62,7 +62,7 @@ export async function onRequestGet(context) {
     }
 
     return jsonResponse({ tracks });
-  } catch (err) {
-    return jsonResponse({ error: `Live music pool error: ${err.message}` }, 502);
+  } catch (_err) {
+    return jsonResponse({ error: 'Live music pool temporarily unavailable.' }, 502);
   }
 }

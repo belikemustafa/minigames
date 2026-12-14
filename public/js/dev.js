@@ -1,6 +1,6 @@
 import {
   initChrome, setupModeTabs, playSfx, recordWin, recordBestValue,
-  resetStreak, shuffle, escapeHtml, animateNumber, triggerFlash, loadJson,
+  resetStreak, shuffle, escapeHtml, decodeHtmlEntities, animateNumber, triggerFlash, loadJson,
 } from './core.js';
 const {
   FALLBACK_GITHUB_REPOS, BUG_SNIPPETS, OUTPUT_QUIZZES,
@@ -542,9 +542,7 @@ function initLiveCsTrivia() {
   const nextBtn = document.getElementById('dev-lt-next');
 
   function decode(s) {
-    const el = document.createElement('textarea');
-    el.innerHTML = s || '';
-    return el.value;
+    return decodeHtmlEntities(s);
   }
 
   async function refill() {

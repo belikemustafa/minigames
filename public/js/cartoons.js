@@ -125,7 +125,7 @@ function initCartoonUnblur() {
     hintBox.classList.remove('hidden');
     if (hintsUsed === 1) {
       imgEl.className = 'movie-img blur-2 ready';
-      hintBox.innerHTML = `<strong>Clue 1:</strong> Premiered in <strong>${target.year}</strong> • ★ ${target.rating}`;
+      hintBox.innerHTML = `<strong>Clue 1:</strong> Premiered in <strong>${escapeHtml(target.year)}</strong> • ★ ${escapeHtml(target.rating)}`;
       hintBtn.textContent = '💡 Synopsis Clue & Unblur (-75 pts)';
     } else {
       imgEl.className = 'movie-img blur-1 ready';

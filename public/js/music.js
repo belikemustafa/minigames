@@ -118,7 +118,7 @@ function initAudioHook() {
 
     loader.classList.add('hidden');
     if (!media?.previewUrl) {
-      hintBox.innerHTML = `<strong>Audio preview unavailable.</strong> Clue: ${escapeHtml(target.artist)} (${target.year})`;
+      hintBox.innerHTML = `<strong>Audio preview unavailable.</strong> Clue: ${escapeHtml(target.artist)} (${escapeHtml(target.year)})`;
       hintBox.classList.remove('hidden');
     }
 
@@ -169,7 +169,7 @@ function initAudioHook() {
     clipInfo.textContent = `Clip length: ${clipSecs} seconds`;
     hintBox.classList.remove('hidden');
     if (clipSecs === 10) {
-      hintBox.innerHTML = `<strong>Clue 1:</strong> Artist: <strong>${escapeHtml(target.artist)}</strong> • Year: ${target.year}`;
+      hintBox.innerHTML = `<strong>Clue 1:</strong> Artist: <strong>${escapeHtml(target.artist)}</strong> • Year: ${escapeHtml(target.year)}`;
       extBtn.textContent = '⏱️ Extend Clip to 15s + Album/Movie (-75 pts)';
     } else {
       hintBox.innerHTML += `<br/><strong>Clue 2:</strong> From: <strong>${escapeHtml(target.movie)}</strong>`;
@@ -290,7 +290,7 @@ function initCoverUnblur() {
       hintBtn.textContent = '💡 Year & Sharpen (-75 pts)';
     } else {
       imgEl.className = 'blur-1 ready';
-      hintBox.innerHTML += `<br/><strong>Clue 2:</strong> Released in <strong>${target.year}</strong> (${escapeHtml(target.movie)})`;
+      hintBox.innerHTML += `<br/><strong>Clue 2:</strong> Released in <strong>${escapeHtml(target.year)}</strong> (${escapeHtml(target.movie)})`;
       hintBtn.disabled = true;
     }
   });

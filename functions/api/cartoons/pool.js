@@ -57,7 +57,7 @@ export async function onRequestGet(context) {
     const map = new Map();
     [...list1, ...list2].forEach((s) => map.set(s.id, s));
     return jsonResponse({ cartoons: Array.from(map.values()) });
-  } catch (err) {
-    return jsonResponse({ error: `Unable to load cartoons: ${err.message}` }, 502);
+  } catch (_err) {
+    return jsonResponse({ error: 'Unable to load cartoons right now.' }, 502);
   }
 }
