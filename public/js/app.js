@@ -140,11 +140,12 @@ export async function fetchPokemonById(id) {
   if (!res.ok) throw new Error(`PokéAPI HTTP ${res.status}`);
   const d = await res.json();
 
-  const stats = {};
+  const stats = Object.create(null);
   let bst = 0;
-  for (const s of d.stats) {
-    stats[s.stat.name] = s.base_stat;
-    bst += s.base_stat;
+  for (const s of d.stats || []) {
+    const val = Number(s.base_stat) || 0;
+    if (s?.stat?.name) stats[s.stat.name] = val;
+    bst += val;
   }
   stats.bst = bst;
 

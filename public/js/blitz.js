@@ -255,7 +255,21 @@ function initChallenge() {
   const feedbackEl = document.getElementById('chal-feedback');
   const nextBtn = document.getElementById('chal-next');
 
-  const randomSeed = () => Math.random().toString(36).slice(2, 8).toUpperCase();
+  const randomSeed = () => {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+      let out = '';
+      const buf = new Uint8Array(12);
+      while (out.length < 6) {
+        crypto.getRandomValues(buf);
+        for (let i = 0; i < buf.length && out.length < 6; i++) {
+          if (buf[i] < 252) out += chars[buf[i] % 36];
+        }
+      }
+      return out;
+    }
+    return Math.random().toString(36).slice(2, 8).toUpperCase().padEnd(6, 'A');
+  };
 
   function loadSeed(s, len = roundCount) {
     seed = s; roundCount = len;

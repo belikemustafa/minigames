@@ -9,7 +9,7 @@ function errorJson(message, status, extraHeaders = {}) {
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
       'Cross-Origin-Resource-Policy': 'same-origin',
-      'Vary': 'Sec-Fetch-Site',
+      'Vary': 'Sec-Fetch-Site, Origin',
       ...extraHeaders,
     },
   });
@@ -28,11 +28,30 @@ export async function onRequest(context) {
     return errorJson('Forbidden', 403);
   }
 
+  const origin = request.headers.get('Origin');
+  if (origin && origin !== new URL(request.url).origin) {
+    return errorJson('Forbidden', 403);
+  }
+
   const res = await next();
   const headers = new Headers(res.headers);
   headers.set('X-Content-Type-Options', 'nosniff');
   headers.set('Cross-Origin-Resource-Policy', 'same-origin');
-  headers.set('Vary', 'Sec-Fetch-Site');
+  if (res.status >= 400) {
+    headers.set('Cache-Control', 'no-store');
+  }
+  const existingVary = (headers.get('Vary') || '')
+    .split(',')
+    .map((v) => v.trim())
+    .filter(Boolean);
+  const varyLower = new Set(existingVary.map((v) => v.toLowerCase()));
+  for (const token of ['Sec-Fetch-Site', 'Origin']) {
+    if (!varyLower.has(token.toLowerCase())) {
+      existingVary.push(token);
+      varyLower.add(token.toLowerCase());
+    }
+  }
+  headers.set('Vary', existingVary.join(', '));
 
   return new Response(res.body, {
     status: res.status,

@@ -5,7 +5,7 @@ function jsonResponse(data, status = 200) {
   });
 }
 
-const GENRE_QUERIES = {
+const GENRE_QUERIES = Object.assign(Object.create(null), {
   bollywood: ['Arijit Singh', 'A R Rahman Hindi', 'Pritam Bollywood', 'Sonu Nigam', 'Shreya Ghoshal', 'Atif Aslam Bollywood', 'Vishal Shekhar'],
   south: ['Anirudh Ravichander', 'A R Rahman Tamil', 'Devi Sri Prasad', 'Thaman S', 'Ravi Basrur', 'Ilaiyaraaja', 'Yuvan Shankar Raja', 'Sid Sriram'],
   global: ['The Weeknd', 'Taylor Swift', 'Ed Sheeran', 'Queen', 'Coldplay', 'Imagine Dragons', 'Eminem', 'Dua Lipa', 'Linkin Park', 'Michael Jackson', 'Bruno Mars', 'Billie Eilish'],
@@ -14,13 +14,13 @@ const GENRE_QUERIES = {
   kpop: ['BTS', 'BLACKPINK', 'Stray Kids', 'NewJeans', 'TWICE', 'SEVENTEEN', 'Jung Kook', 'EXO', 'IVE'],
   rock: ['Queen', 'Linkin Park', 'Nirvana', 'Coldplay', 'AC DC', 'Metallica', 'Green Day', 'Arctic Monkeys'],
   edm: ['Avicii', 'Alan Walker', 'Calvin Harris', 'Martin Garrix', 'Daft Punk', 'David Guetta', 'Marshmello'],
-};
+});
 
 export async function onRequestGet(context) {
   try {
     const reqUrl = new URL(context.request.url);
     const cat = reqUrl.searchParams.get('cat') || 'all';
-    const keys = cat === 'all' ? Object.keys(GENRE_QUERIES) : (GENRE_QUERIES[cat] ? [cat] : ['global']);
+    const keys = cat === 'all' ? Object.keys(GENRE_QUERIES) : (Object.prototype.hasOwnProperty.call(GENRE_QUERIES, cat) ? [cat] : ['global']);
 
     // Pick 2 random artist/genre seeds for fresh variety every batch
     const picks = [];

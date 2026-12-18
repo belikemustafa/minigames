@@ -62,7 +62,7 @@ export function escapeHtml(str) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 }
 
-const HTML_ENTITY_MAP = {
+const HTML_ENTITY_MAP = Object.assign(Object.create(null), {
   quot: '"',
   apos: "'",
   amp: '&',
@@ -80,7 +80,7 @@ const HTML_ENTITY_MAP = {
   pi: 'π',
   deg: '°',
   hellip: '…',
-};
+});
 
 export function decodeHtmlEntities(str) {
   return String(str ?? '').replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, code) => {
@@ -92,8 +92,8 @@ export function decodeHtmlEntities(str) {
       const cp = parseInt(code.slice(1), 10);
       return Number.isFinite(cp) && cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : match;
     }
-    const named = HTML_ENTITY_MAP[code.toLowerCase()];
-    return named !== undefined ? named : match;
+    const lower = code.toLowerCase();
+    return Object.prototype.hasOwnProperty.call(HTML_ENTITY_MAP, lower) ? HTML_ENTITY_MAP[lower] : match;
   });
 }
 

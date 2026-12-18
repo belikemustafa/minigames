@@ -17,23 +17,28 @@ const CATEGORY_MAP = {
   all: 0,
 };
 
+const HTML_ENTITIES = Object.assign(Object.create(null), {
+  '&quot;': '"',
+  '&#039;': "'",
+  '&apos;': "'",
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&rsquo;': '’',
+  '&lsquo;': '‘',
+  '&ldquo;': '“',
+  '&rdquo;': '”',
+  '&ndash;': '–',
+  '&mdash;': '—',
+  '&eacute;': 'é',
+  '&uuml;': 'ü',
+  '&pi;': 'π',
+});
+
 function decodeHtml(str) {
-  return String(str || '')
-    .replace(/&quot;/g, '"')
-    .replace(/&#039;/g, "'")
-    .replace(/&apos;/g, "'")
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&rsquo;/g, '’')
-    .replace(/&lsquo;/g, '‘')
-    .replace(/&ldquo;/g, '“')
-    .replace(/&rdquo;/g, '”')
-    .replace(/&ndash;/g, '–')
-    .replace(/&mdash;/g, '—')
-    .replace(/&eacute;/g, 'é')
-    .replace(/&uuml;/g, 'ü')
-    .replace(/&pi;/g, 'π');
+  return String(str || '').replace(/&(?:#039|[a-z]+);/g, (match) =>
+    Object.prototype.hasOwnProperty.call(HTML_ENTITIES, match) ? HTML_ENTITIES[match] : match
+  );
 }
 
 export async function onRequestGet(context) {

@@ -26,9 +26,13 @@ async function fetchPokemon(id) {
   const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`);
   if (!res.ok) throw new Error(`PokéAPI HTTP ${res.status}`);
   const d = await res.json();
-  const stats = {};
+  const stats = Object.create(null);
   let bst = 0;
-  for (const s of d.stats) { stats[s.stat.name] = s.base_stat; bst += s.base_stat; }
+  for (const s of d.stats || []) {
+    const val = Number(s.base_stat) || 0;
+    if (s?.stat?.name) stats[s.stat.name] = val;
+    bst += val;
+  }
   stats.bst = bst;
   const obj = {
     id: d.id,
@@ -226,13 +230,13 @@ function initWho() {
 
     const s = current.stats;
     statsEl.innerHTML = `
-      <div class="stat-chip"><span>HP</span><strong data-val="${s.hp ?? 0}">0</strong></div>
-      <div class="stat-chip"><span>ATK</span><strong data-val="${s.attack ?? 0}">0</strong></div>
-      <div class="stat-chip"><span>DEF</span><strong data-val="${s.defense ?? 0}">0</strong></div>
-      <div class="stat-chip"><span>SP.ATK</span><strong data-val="${s['special-attack'] ?? 0}">0</strong></div>
-      <div class="stat-chip"><span>SP.DEF</span><strong data-val="${s['special-defense'] ?? 0}">0</strong></div>
-      <div class="stat-chip"><span>SPD</span><strong data-val="${s.speed ?? 0}">0</strong></div>
-      <div class="stat-chip bst-chip"><span>BASE STAT TOTAL (BST)</span><strong data-val="${s.bst ?? 0}">0</strong></div>`;
+      <div class="stat-chip"><span>HP</span><strong data-val="${Number(s.hp) || 0}">0</strong></div>
+      <div class="stat-chip"><span>ATK</span><strong data-val="${Number(s.attack) || 0}">0</strong></div>
+      <div class="stat-chip"><span>DEF</span><strong data-val="${Number(s.defense) || 0}">0</strong></div>
+      <div class="stat-chip"><span>SP.ATK</span><strong data-val="${Number(s['special-attack']) || 0}">0</strong></div>
+      <div class="stat-chip"><span>SP.DEF</span><strong data-val="${Number(s['special-defense']) || 0}">0</strong></div>
+      <div class="stat-chip"><span>SPD</span><strong data-val="${Number(s.speed) || 0}">0</strong></div>
+      <div class="stat-chip bst-chip"><span>BASE STAT TOTAL (BST)</span><strong data-val="${Number(s.bst) || 0}">0</strong></div>`;
     statsEl.classList.remove('hidden');
     statsEl.querySelectorAll('strong[data-val]').forEach((el) => {
       animateNumber(el, 0, Number(el.dataset.val) || 0, { duration: 480 });

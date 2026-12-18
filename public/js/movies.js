@@ -36,6 +36,7 @@ function initUnblur() {
   }
 
   function redact(text, title) {
+    if (!title) return text;
     const esc = title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return text.replace(new RegExp(esc, 'gi'), '[REDACTED]');
   }

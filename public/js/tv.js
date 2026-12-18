@@ -30,6 +30,7 @@ function initTvUnblur() {
   const optionsEl = document.getElementById('tv-options'), feedbackEl = document.getElementById('tv-feedback'), nextBtn = document.getElementById('tv-next');
 
   function redact(text, title) {
+    if (!title) return text;
     const esc = title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return text.replace(new RegExp(esc, 'gi'), '[REDACTED]');
   }

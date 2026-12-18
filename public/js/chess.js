@@ -326,7 +326,7 @@ function initGmDuel() {
     if (!gm.username) return null;
     if (liveBlitzCache.has(gm.username)) return liveBlitzCache.get(gm.username);
     try {
-      const res = await fetch(`https://api.chess.com/pub/player/${gm.username}/stats`);
+      const res = await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(gm.username)}/stats`);
       if (res.ok) {
         const j = await res.json();
         const r = j?.chess_blitz?.last?.rating || j?.chess_blitz?.best?.rating || null;
